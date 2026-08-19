@@ -2,7 +2,7 @@ export type WorkflowNodeType = 'note' | 'text' | 'image' | 'video';
 
 export type WorkflowNodeStatus = 'idle' | 'running' | 'success' | 'error';
 
-export type ProviderKind = 'openrouter' | 'replicate' | 'cyberbara';
+export type ProviderKind = 'openrouter' | 'replicate' | 'cyberbara' | 'metaso';
 export type StorageProviderKind = 'disabled' | 's3-compatible' | 'cyberbara';
 
 export interface WorkflowNodeData extends Record<string, unknown> {
@@ -27,6 +27,7 @@ export interface ProviderSettings {
   replicateApiToken: string;
   cyberbaraApiKey: string;
   cyberbaraBaseUrl: string;
+  metasoApiKey: string;
   storageProvider: StorageProviderKind;
   storageS3Endpoint: string;
   storageS3Region: string;

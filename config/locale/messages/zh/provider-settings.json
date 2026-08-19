@@ -8,7 +8,7 @@
     "addStorage": "添加存储",
     "startCreating": "开始创作"
   },
-  "intro": "至少添加一个提供方 Key。文本可用 OpenRouter，图片或视频模型可用 Replicate，媒体生成或上传可用 Cyberbara。",
+  "intro": "至少添加一个提供方 Key。文本可用 OpenRouter，图片或视频模型可用 Replicate，媒体生成或上传可用 Cyberbara，MiniMax H3 视频可用 Metaso。",
   "storageIntro": "存储是可选的。需要在画布节点里上传本地文件时，可以启用 Cyberbara 上传或你自己的 S3 兼容存储桶。",
   "readyIntro": "这是一组全局设置。新的和已有的画布都会使用这些 Key，不需要 Cyberbara 账号、托管数据库或积分系统。",
   "skipWarning": "你可以先跳过，但生成内容时仍然需要提供方 Key。",
@@ -18,6 +18,7 @@
     "replicateApiToken": "Replicate API Token",
     "cyberbaraApiKey": "Cyberbara API Key",
     "cyberbaraBaseUrl": "Cyberbara Base URL",
+    "metasoApiKey": "Metaso API Key",
     "uploadStorage": "上传存储",
     "s3Endpoint": "S3 Endpoint",
     "s3Region": "S3 区域",

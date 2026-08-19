@@ -429,6 +429,10 @@ function isSeedanceCanvasReferenceModeModel(model: string): boolean {
   return isArkCanvasVideoModel(model) || isKieSeedanceCanvasVideoModel(model);
 }
 
+function isMetasoH3CanvasVideoModel(model: string): boolean {
+  return model === 'metaso-minimax-h3';
+}
+
 function isCanvasLeftHandle(handleId: CanvasConnectionHandleId): boolean {
   return handleId !== 'right';
 }
@@ -3732,7 +3736,8 @@ function CanvasStudioInner({
       : null;
   const shouldShowSeedanceReferenceMode =
     selectedNodeData?.nodeType === 'video' &&
-    isSeedanceCanvasReferenceModeModel(selectedNodeData.model) &&
+    (isSeedanceCanvasReferenceModeModel(selectedNodeData.model) ||
+      isMetasoH3CanvasVideoModel(selectedNodeData.model)) &&
     selectedMediaMode === 'generate' &&
     selectedVideoScene === 'image-to-video';
   const selectedVideoAspectRatioOptions =
@@ -3862,15 +3867,14 @@ function CanvasStudioInner({
     selectedNodeData,
   ]);
   const selectedGenerateCredits =
-    selectedGenerateCreditQuote?.credits ??
-    selectedNodeData?.costCredits ??
-    null;
+    selectedGenerateCreditQuote?.credits ?? selectedNodeData?.costCredits ?? null;
   const shouldShowSelectedCredits =
     selectedMediaMode === 'generate' &&
     selectedNodeData &&
     (selectedNodeData.nodeType === 'image' ||
       selectedNodeData.nodeType === 'video' ||
-      selectedNodeData.nodeType === 'audio');
+      selectedNodeData.nodeType === 'audio') &&
+    selectedGenerateCredits !== null;
   const selectedGenerateCreditLabel =
     selectedGenerateCredits !== null ? String(selectedGenerateCredits) : '--';
   const viewportZoomPercent = Math.min(
@@ -6481,7 +6485,7 @@ function CanvasStudioInner({
                               })
                             }
                           >
-                            <SelectTrigger className="h-12 border-white/10 bg-white/[0.04] text-white">
+                            <SelectTrigger className="h-12 w-full min-w-0 border-white/10 bg-white/[0.04] text-white">
                               <SelectValue />
                             </SelectTrigger>
                             <SelectContent
@@ -6671,7 +6675,7 @@ function CanvasStudioInner({
                                   handleSelectedNodeChange({ model: value })
                                 }
                               >
-                                <SelectTrigger className="h-12 border-white/10 bg-white/[0.04] text-white">
+                                <SelectTrigger className="h-12 w-full min-w-0 border-white/10 bg-white/[0.04] text-white">
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent
@@ -6853,7 +6857,7 @@ function CanvasStudioInner({
                                         })
                                   }
                                 >
-                                  <SelectTrigger className="h-12 border-white/10 bg-white/[0.04] text-white">
+                                  <SelectTrigger className="h-12 w-full min-w-0 border-white/10 bg-white/[0.04] text-white">
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent

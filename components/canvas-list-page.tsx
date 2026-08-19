@@ -171,7 +171,8 @@ export function CanvasListPage({
     const hasKey = Boolean(
       settings.openrouterApiKey.trim() ||
         settings.replicateApiToken.trim() ||
-        settings.cyberbaraApiKey.trim()
+        settings.cyberbaraApiKey.trim() ||
+        settings.metasoApiKey.trim()
     );
 
     if (!onboardingState && !hasKey) {

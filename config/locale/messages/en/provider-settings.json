@@ -8,7 +8,7 @@
     "addStorage": "Add storage",
     "startCreating": "Start creating"
   },
-  "intro": "Add at least one provider key. Use OpenRouter for text, Replicate for image or video models, and Cyberbara for media generation or uploads.",
+  "intro": "Add at least one provider key. Use OpenRouter for text, Replicate for image or video models, Cyberbara for media generation or uploads, or Metaso for MiniMax H3 video generation.",
   "storageIntro": "Storage is optional. Enable Cyberbara uploads or your own S3-compatible bucket when you want local file uploads inside canvas nodes.",
   "readyIntro": "Your setup is global. New and existing canvases will use these keys without any Cyberbara account, hosted database, or credits system.",
   "skipWarning": "You can skip for now, but generation will require a provider key.",
@@ -18,6 +18,7 @@
     "replicateApiToken": "Replicate API token",
     "cyberbaraApiKey": "Cyberbara API key",
     "cyberbaraBaseUrl": "Cyberbara base URL",
+    "metasoApiKey": "Metaso API key",
     "uploadStorage": "Upload storage",
     "s3Endpoint": "S3 endpoint",
     "s3Region": "S3 region",

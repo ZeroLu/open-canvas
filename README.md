@@ -21,7 +21,7 @@
 
 - 画布列表页和 studio 页面，studio 现在运行的是从主应用抽离出来的真实 `CanvasStudioShell`
 - 共享 canvas 图模型中的 note、text、image、video 和 audio 节点类型
-- 通过本地 BYOK 设置表单支持 `Cyberbara`、`OpenRouter` 和 `Replicate`
+- 通过本地 BYOK 设置表单支持 `Cyberbara`、`OpenRouter`、`Replicate` 和国内 `Metaso MiniMax H3` 模型
 - 基于磁盘 JSON 文件的多画布本地持久化
 - JSON 导出和导入
 - 自动把上游节点输出注入下游执行
@@ -33,6 +33,7 @@
 
 - `Text` 节点可以调用 `Cyberbara` 或 `OpenRouter`
 - `Image` 和 `Video` 节点可以调用 `Cyberbara` 或 `Replicate`
+- `Video` 节点也可以调用国内 `Metaso MiniMax H3`
 - 上传可以使用 `Cyberbara` 存储或 `S3-compatible` 存储
 
 `Cyberbara` 是新建 text、image 和 video 节点时的默认 provider。媒体生成和上传走公开文档里的 `cyberbara.com/api/v1` API。文本节点使用的是 Cyberbara 主 canvas 栈当前使用的 Gemini 3 Flash chat endpoint。
@@ -40,6 +41,8 @@
 如果某个 Cyberbara key 只具备媒体权限，调用 Gemini endpoint 时被拒绝，请在节点编辑器里把 text 节点切到 `OpenRouter`。
 
 如果你使用 Cyberbara 做媒体生成，一把 API key 就足够覆盖图片生成、视频生成和上传。
+
+Metaso MiniMax H3 使用 `https://metaso.cn/api/minimax/` 的 H3 V2 视频接口。模型选择器中的 `Metaso MiniMax H3` 支持文生视频、首帧/首尾帧、参考图片/视频/音频输入，以及 4–15 秒、768P/2K 参数。计费按 Metaso H3 points 估算：768P 为 10.2 points/秒，2K 为 17 points/秒；前 5 张图片素材免费，额外图片按 5.7 points/张计费。应用不会把 Metaso points 换算成 Open Canvas 自有 credits。
 
 ## 存储抽象
 
@@ -98,6 +101,7 @@ pnpm dev
 - `Cyberbara API Key`：用于 Cyberbara 的文本、图片、视频和上传流程
 - `OpenRouter API Key`：如果你想让 text 节点改走 OpenRouter
 - `Replicate API Token`：如果你想让 image 或 video 节点改走 Replicate
+- `Metaso API Key`：如果你想让 `Metaso MiniMax H3` 视频节点走国内 H3 V2 接口
 - 可选的 `S3-compatible` 存储配置：如果你想把上传资源写入自己的对象存储
 
 表单在保存前会校验 provider 配置：
@@ -111,7 +115,7 @@ pnpm dev
 
 ## 模型预期
 
-这个仓库目前还没有内置 provider model catalog。每个节点的 model 字符串需要你自己填写。
+公共模型选择器现在包含一组内置 model catalog，同时仍支持手动填写 provider model 字符串。
 
 示例：
 
@@ -140,7 +144,7 @@ Canvas 会套用以下规则：
 - 没有分享链接
 - 没有执行队列
 - 还没有基于模型 schema 动态生成 provider 表单
-- 还没有 model catalog
+- model catalog 目前是静态注册表，尚未支持根据 provider schema 动态生成
 - Cyberbara text 目前仍依赖主产品栈使用的 Gemini 3 Flash endpoint，而不是公开媒体 API
 
 ## 拆分路线图
@@ -183,7 +187,7 @@ Canvas 会套用以下规则：
 - 确认你有权发布这个仓库里的每一个文件
 - 选好公开仓库名称和描述
 - 在 README 中补全 provider 示例
-- 使用你自己的 OpenRouter、Cyberbara、Replicate 和存储凭据完整跑一遍流程
+- 使用你自己的 OpenRouter、Cyberbara、Replicate、Metaso 和存储凭据完整跑一遍流程
 
 贡献指南见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
@@ -203,7 +207,7 @@ The goal is straightforward:
 
 - a canvas list page plus a studio page that now runs the real `CanvasStudioShell` extracted from the main app
 - note, text, image, video, and audio node types in the shared canvas graph model
-- `Cyberbara`, `OpenRouter`, and `Replicate` provider support through a local BYOK settings form
+- `Cyberbara`, `OpenRouter`, `Replicate`, and the domestic `Metaso MiniMax H3` model through a local BYOK settings form
 - multiple local canvases backed by a JSON file on disk
 - export and import as JSON
 - upstream node output injected into downstream execution
@@ -215,6 +219,7 @@ This starter keeps the provider layer intentionally simple.
 
 - `Text` nodes can call `Cyberbara` or `OpenRouter`
 - `Image` and `Video` nodes can call `Cyberbara` or `Replicate`
+- `Video` nodes can also call domestic `Metaso MiniMax H3`
 - uploads can use `Cyberbara` storage or `S3-compatible` storage
 
 `Cyberbara` is the default provider for new text, image, and video nodes. Media generation and uploads use the documented `cyberbara.com/api/v1` API. Text uses the Gemini 3 Flash chat endpoint used by the main Cyberbara canvas stack.
@@ -222,6 +227,8 @@ This starter keeps the provider layer intentionally simple.
 If a specific Cyberbara key is scoped for media only and is rejected by the Gemini endpoint, switch text nodes to `OpenRouter` in the node editor.
 
 If you choose Cyberbara for media work, one API key is enough for image generation, video generation, and uploads.
+
+`Metaso MiniMax H3` uses the H3 V2 video API at `https://metaso.cn/api/minimax/`. The model supports text-to-video, first/last-frame inputs, reference image/video/audio inputs, 4–15 second duration, and 768P/2K output. Estimates use Metaso H3 points: 10.2 points per second at 768P and 17 points per second at 2K; the first five image inputs are free and additional images cost 5.7 points each. Metaso points are not converted into Open Canvas credits.
 
 ## Storage abstraction
 
@@ -280,6 +287,7 @@ Inside a canvas, open the `Providers` button and save what you need:
 - `Cyberbara API Key` for Cyberbara text, image, video, and upload flows
 - `OpenRouter API Key` if you want text nodes to run on OpenRouter instead
 - `Replicate API Token` if you want to run image or video nodes on Replicate instead
+- `Metaso API Key` if you want `Metaso MiniMax H3` video nodes to use the domestic H3 V2 route
 - optional `S3-compatible` storage settings if you want uploads to go to your own object storage
 
 The form validates provider values before saving:
@@ -293,13 +301,14 @@ If you leave storage disabled, upload buttons stay unavailable because no storag
 
 ## Model expectations
 
-This repo does not hardcode provider catalogs yet. You supply the model string on each node.
+The public model selector now includes a static model catalog, while advanced users can still supply a provider model string on each node.
 
 Examples:
 
 - text node: an OpenRouter-compatible chat model
 - image node: a Cyberbara model slug such as `nano-banana-pro`, or a Replicate model slug
 - video node: a Cyberbara model slug such as `seedance-1-lite`, or a Replicate model slug
+- video node: `metaso-minimax-h3` for domestic MiniMax H3 video generation
 
 For Replicate nodes, the advanced JSON box is merged into the request `input`.
 
@@ -322,7 +331,7 @@ The canvas applies these rules:
 - no share links
 - no execution queue
 - no provider-specific dynamic form generation from model schemas yet
-- no model catalog yet
+- the model catalog is static and does not yet generate provider forms from live schemas
 - Cyberbara text currently depends on the Gemini 3 Flash endpoint that the main product stack uses, not the documented public media API surface
 
 ## Extraction roadmap
@@ -365,6 +374,6 @@ The short version:
 - confirm you have the right to publish every file in this repo
 - choose your public repo name and description
 - fill provider examples in the README
-- test a full flow with your own OpenRouter, Cyberbara, Replicate, and storage credentials
+- test a full flow with your own OpenRouter, Cyberbara, Replicate, Metaso, and storage credentials
 
 Contribution guidelines live in [CONTRIBUTING.md](./CONTRIBUTING.md).

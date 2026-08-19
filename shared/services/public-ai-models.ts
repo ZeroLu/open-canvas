@@ -41,6 +41,7 @@ const PUBLIC_MODEL_LABELS: Record<string, string> = {
   'happyhorse-1.0-video-edit': 'HappyHorse 1.0 Video Edit',
   'hailuo-2.3-standard': 'Hailuo 2.3 Standard',
   'hailuo-2.3-pro': 'Hailuo 2.3 Pro',
+  'metaso-minimax-h3': 'Metaso MiniMax H3',
   'nano-banana-2': 'Nano Banana 2',
   'nano-banana-pro': 'Nano Banana Pro',
   'gpt-image-2': 'GPT Image 2',
@@ -278,6 +279,14 @@ const PUBLIC_MODEL_REGISTRY: Record<string, PublicModelDefinition> = {
         provider: 'kie',
         model: 'hailuo/2-3-image-to-video-pro',
       },
+    },
+  },
+  'metaso-minimax-h3': {
+    mediaType: AIMediaType.VIDEO,
+    scenes: {
+      'text-to-video': { provider: 'metaso', model: 'MiniMax-H3' },
+      'image-to-video': { provider: 'metaso', model: 'MiniMax-H3' },
+      'video-to-video': { provider: 'metaso', model: 'MiniMax-H3' },
     },
   },
   'seedance-2-stable': {
