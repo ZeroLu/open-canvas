@@ -98,8 +98,16 @@ function isGeminiOmniCanvasVideoModel(model: string): boolean {
   return model === 'gemini-omni-video';
 }
 
-function isSeedanceCanvasReferenceModeModel(model: string): boolean {
-  return isArkCanvasVideoModel(model) || isKieSeedanceCanvasVideoModel(model);
+function isMetasoH3CanvasVideoModel(model: string): boolean {
+  return model === 'metaso-minimax-h3';
+}
+
+function isCanvasReferenceModeModel(model: string): boolean {
+  return (
+    isArkCanvasVideoModel(model) ||
+    isKieSeedanceCanvasVideoModel(model) ||
+    isMetasoH3CanvasVideoModel(model)
+  );
 }
 
 function normalizeCanvasImageHandle(
@@ -542,6 +550,9 @@ export function buildCanvasMediaTaskDescriptor(
             image_input: inputs.imageInputs.map((item) => item.url),
             video_input: inputs.videoInputs.map((item) => item.url),
             audio_input: inputs.audioInputs.map((item) => item.url),
+            ...(isMetasoH3CanvasVideoModel(nodeData.model)
+              ? { reference_mode: nodeData.referenceMode }
+              : {}),
           };
 
   if (
@@ -703,7 +714,7 @@ export function buildCanvasMediaTaskDescriptor(
 
   if (
     nodeData.nodeType === 'video' &&
-    isSeedanceCanvasReferenceModeModel(nodeData.model) &&
+    isCanvasReferenceModeModel(nodeData.model) &&
     scene === 'image-to-video'
   ) {
     if (

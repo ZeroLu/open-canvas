@@ -56,7 +56,8 @@ function hasAnyApiKey(settings: ProviderSettings) {
   return Boolean(
     settings.cyberbaraApiKey.trim() ||
       settings.openrouterApiKey.trim() ||
-      settings.replicateApiToken.trim()
+      settings.replicateApiToken.trim() ||
+      settings.metasoApiKey.trim()
   );
 }
 
@@ -185,6 +186,22 @@ function ProviderSettingsFields({
               />
               <FieldError message={fieldErrors.cyberbaraBaseUrl} />
             </div>
+
+            <div className="grid gap-2 sm:col-span-2">
+              <Label htmlFor="metasoApiKey">{t('fields.metasoApiKey')}</Label>
+              <Input
+                id="metasoApiKey"
+                type="password"
+                value={settings.metasoApiKey}
+                onChange={(event) =>
+                  onChange('metasoApiKey', event.target.value)
+                }
+                placeholder="Metaso API key"
+                className="border-white/10 bg-black/40 text-white"
+              />
+              <FieldError message={fieldErrors.metasoApiKey} />
+            </div>
+
           </div>
         </>
       ) : null}

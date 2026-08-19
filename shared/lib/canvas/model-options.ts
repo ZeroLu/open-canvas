@@ -122,6 +122,20 @@ const HAPPYHORSE_RESOLUTION_OPTIONS = ['720P', '1080P'] as const;
 const HAILUO_23_MODELS = ['hailuo-2.3-standard', 'hailuo-2.3-pro'] as const;
 const HAILUO_23_DURATION_OPTIONS = ['6', '10'] as const;
 const HAILUO_23_RESOLUTION_OPTIONS = ['768P', '1080P'] as const;
+const METASO_H3_MODEL = 'metaso-minimax-h3';
+const METASO_H3_DURATION_OPTIONS = Array.from({ length: 12 }, (_, index) =>
+  String(index + 4)
+) as string[];
+const METASO_H3_ASPECT_RATIO_OPTIONS = [
+  '16:9',
+  'adaptive',
+  '21:9',
+  '4:3',
+  '1:1',
+  '3:4',
+  '9:16',
+] as const;
+const METASO_H3_RESOLUTION_OPTIONS = ['768P', '2K'] as const;
 const VIDEO_MODELS_WITH_SCENELESS_ASPECT_RATIO = new Set<string>([
   GEMINI_OMNI_VIDEO_MODEL,
   'sora-2-pro',
@@ -130,6 +144,7 @@ const VIDEO_MODELS_WITH_SCENELESS_ASPECT_RATIO = new Set<string>([
   ...SEEDANCE_2_OFFICIAL_MODELS,
   HAPPYHORSE_TEXT_TO_VIDEO_MODEL,
   HAPPYHORSE_REFERENCE_MODEL,
+  METASO_H3_MODEL,
 ]);
 const VIDEO_MODELS_WITH_SCENELESS_DURATION = new Set<string>([
   GEMINI_OMNI_VIDEO_MODEL,
@@ -144,6 +159,7 @@ const VIDEO_MODELS_WITH_SCENELESS_DURATION = new Set<string>([
   HAPPYHORSE_FIRST_FRAME_MODEL,
   HAPPYHORSE_REFERENCE_MODEL,
   ...HAILUO_23_MODELS,
+  METASO_H3_MODEL,
 ]);
 const VIDEO_MODELS_WITH_SCENELESS_RESOLUTION = new Set<string>([
   GEMINI_OMNI_VIDEO_MODEL,
@@ -154,6 +170,7 @@ const VIDEO_MODELS_WITH_SCENELESS_RESOLUTION = new Set<string>([
   ...SEEDANCE_2_OFFICIAL_MODELS,
   ...HAPPYHORSE_MODELS,
   ...HAILUO_23_MODELS,
+  METASO_H3_MODEL,
 ]);
 
 function normalizeValue(
@@ -340,6 +357,10 @@ export function getCanvasVideoDurationOptions(
     return [...HAILUO_23_DURATION_OPTIONS];
   }
 
+  if (model === METASO_H3_MODEL) {
+    return [...METASO_H3_DURATION_OPTIONS];
+  }
+
   return EMPTY_OPTIONS;
 }
 
@@ -361,6 +382,13 @@ export function getCanvasVideoAspectRatioOptions(
 
   if (model === 'sora-2-pro') {
     return [...SORA_PRO_ASPECT_RATIO_OPTIONS];
+  }
+
+  if (model === METASO_H3_MODEL) {
+    const options = [...METASO_H3_ASPECT_RATIO_OPTIONS];
+    return scene === 'text-to-video'
+      ? options.filter((option) => option !== 'adaptive')
+      : options;
   }
 
   if (model === KLING_26_MODEL && scene === 'text-to-video') {
@@ -434,6 +462,10 @@ export function getCanvasVideoResolutionOptions(
 
   if (HAILUO_23_MODELS.includes(model as (typeof HAILUO_23_MODELS)[number])) {
     return [...HAILUO_23_RESOLUTION_OPTIONS];
+  }
+
+  if (model === METASO_H3_MODEL) {
+    return [...METASO_H3_RESOLUTION_OPTIONS];
   }
 
   return EMPTY_OPTIONS;

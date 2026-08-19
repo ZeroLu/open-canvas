@@ -3,6 +3,7 @@ import {
   queryCyberbaraTask,
   runCyberbaraText,
 } from '@/lib/cyberbara';
+import { createMetasoGeneration, queryMetasoTask } from '@/lib/metaso';
 import type { ProviderSettings } from '@/lib/types';
 import {
   buildCanvasNodeTaskDescriptor,
@@ -27,9 +28,17 @@ function nowIso() {
   return new Date().toISOString();
 }
 
-function getProviderMessage(settings: ProviderSettings) {
-  if (!settings.cyberbaraApiKey.trim()) {
+function getProviderMessage(settings: ProviderSettings, provider: string) {
+  if (provider === 'metaso' && !settings.metasoApiKey.trim()) {
+    throw new Error('Metaso API key is required. Open Settings and save your key first.');
+  }
+
+  if (provider === 'cyberbara' && !settings.cyberbaraApiKey.trim()) {
     throw new Error('Cyberbara API key is required. Open Settings and save your key first.');
+  }
+
+  if (provider !== 'metaso' && provider !== 'cyberbara') {
+    throw new Error(`Provider ${provider} is not available in the local canvas runner.`);
   }
 }
 
@@ -100,8 +109,6 @@ export async function executeLocalCanvasNode({
   triggerType: 'manual' | 'retry';
   settings: ProviderSettings;
 }) {
-  getProviderMessage(settings);
-
   const canvas = await findLocalCanvasDocumentById(canvasId);
   if (!canvas) {
     throw new Error('canvas not found');
@@ -121,6 +128,12 @@ export async function executeLocalCanvasNode({
     throw new Error(descriptor.message);
   }
 
+  const executionProvider =
+    descriptor.kind === 'media' && descriptor.provider === 'metaso'
+      ? 'metaso'
+      : 'cyberbara';
+  getProviderMessage(settings, executionProvider);
+
   const nodeData = normalizeCanvasNodeData(node.type, node.data);
   const run = await createLocalCanvasRun({
     canvasId,
@@ -130,7 +143,7 @@ export async function executeLocalCanvasNode({
     status: 'running',
     triggerType,
     scene: descriptor.scene,
-    provider: 'cyberbara',
+    provider: executionProvider,
     model: descriptor.model,
     prompt: descriptor.prompt,
     aiTaskId: null,
@@ -205,16 +218,31 @@ export async function executeLocalCanvasNode({
 
   const mediaDescriptor = descriptor as CanvasMediaTaskDescriptor;
   const { mediaUrl, mediaKind } = getPrimaryMediaInput(mediaDescriptor);
-  const result = await createCyberbaraGeneration({
-    apiKey: settings.cyberbaraApiKey,
-    baseUrl: settings.cyberbaraBaseUrl,
-    nodeType: nodeData.nodeType === 'image' ? 'image' : 'video',
-    model: mediaDescriptor.publicModel,
-    prompt: mediaDescriptor.prompt,
-    inputJson: JSON.stringify(mediaDescriptor.options),
-    mediaUrl,
-    mediaKind,
-  });
+  const result =
+    mediaDescriptor.provider === 'metaso'
+      ? await createMetasoGeneration({
+          apiKey: settings.metasoApiKey,
+          model: mediaDescriptor.model,
+          prompt: mediaDescriptor.prompt,
+          options: mediaDescriptor.options,
+          inputs: {
+            imageInputs: mediaDescriptor.inputs.imageInputs,
+            styleReferenceInputs: mediaDescriptor.inputs.styleReferenceInputs,
+            omniReferenceInputs: mediaDescriptor.inputs.omniReferenceInputs,
+            videoInputs: mediaDescriptor.inputs.videoInputs,
+            audioInputs: mediaDescriptor.inputs.audioInputs,
+          },
+        })
+      : await createCyberbaraGeneration({
+          apiKey: settings.cyberbaraApiKey,
+          baseUrl: settings.cyberbaraBaseUrl,
+          nodeType: nodeData.nodeType === 'image' ? 'image' : 'video',
+          model: mediaDescriptor.publicModel,
+          prompt: mediaDescriptor.prompt,
+          inputJson: JSON.stringify(mediaDescriptor.options),
+          mediaUrl,
+          mediaKind,
+        });
 
   const nodePatch: CanvasNodePatch = {
     nodeId,
@@ -283,8 +311,6 @@ export async function queryLocalCanvasNodeRun({
   runId: string;
   settings: ProviderSettings;
 }) {
-  getProviderMessage(settings);
-
   const run = await findLocalCanvasRun({ canvasId, runId });
   if (!run) {
     throw new Error('run not found');
@@ -303,11 +329,24 @@ export async function queryLocalCanvasNodeRun({
     };
   }
 
-  const task = await queryCyberbaraTask({
-    apiKey: settings.cyberbaraApiKey,
-    baseUrl: settings.cyberbaraBaseUrl,
-    taskId: run.aiTaskId,
-  });
+  getProviderMessage(settings, run.provider || 'cyberbara');
+
+  const task =
+    run.provider === 'metaso'
+      ? await queryMetasoTask({
+          apiKey: settings.metasoApiKey,
+          taskId: run.aiTaskId,
+        })
+      : await queryCyberbaraTask({
+          apiKey: settings.cyberbaraApiKey,
+          baseUrl: settings.cyberbaraBaseUrl,
+          taskId: run.aiTaskId,
+        });
+
+  const taskErrorMessage =
+    'errorMessage' in task && typeof task.errorMessage === 'string'
+      ? task.errorMessage
+      : '';
 
   if (task.status === 'running') {
     const nextRun = await updateLocalCanvasRun({
@@ -317,6 +356,7 @@ export async function queryLocalCanvasNodeRun({
       responsePayload: {
         predictionId: task.predictionId,
         outputMediaUrl: task.outputMediaUrl,
+        ...(taskErrorMessage ? { errorMessage: taskErrorMessage } : {}),
       },
     });
 
@@ -327,23 +367,27 @@ export async function queryLocalCanvasNodeRun({
     };
   }
 
-  if (task.status === 'error') {
+  if (task.status === 'error' || task.status === 'canceled') {
     const completedAt = nowIso();
+    const errorMessage =
+      taskErrorMessage ||
+      (task.status === 'canceled' ? 'Generation was canceled' : 'Generation failed');
     const nextRun = await updateLocalCanvasRun({
       canvasId,
       runId,
-      status: 'failed',
-      errorCode: 'generation_failed',
-      errorMessage: 'Generation failed',
+      status: task.status === 'canceled' ? 'canceled' : 'failed',
+      errorCode: task.status === 'canceled' ? 'generation_canceled' : 'generation_failed',
+      errorMessage,
       finishedAt: completedAt,
       responsePayload: {
         predictionId: task.predictionId,
+        errorMessage,
       },
     });
     const nodePatch: CanvasNodePatch = {
       nodeId: run.nodeId,
       status: 'error',
-      errorMessage: 'Generation failed',
+      errorMessage,
       lastRunId: run.id,
       lastCompletedAt: completedAt,
       lastScene: run.scene,
